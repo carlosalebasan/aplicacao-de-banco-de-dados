@@ -202,6 +202,13 @@ INSERT INTO CONT_FIXED_COST (DESCRIPTION, AMOUNT) VALUES
 -- CRIAÇÃO DE PROCEDURE PARA CADASTRAR CLIENTES
 -- ============================================================================================
 
+/*o Daniel cadastra um cliente chamando uma única instrução, sem precisar conhecer as tabelas.
+Recebe nome, data de nascimento, país, valor e data do aporte.
+Procura o código do país na tabela CONT_COUNTRY, pelo nome informado.
+Grava o cliente em CONT_CUSTOMER e guarda o código gerado automaticamente (LAST_INSERT_ID).
+Grava o primeiro investimento em CONT_INVESTMENT, ligado a esse cliente*/
+
+
 DELIMITER //
 
 CREATE PROCEDURE CONT_SP_CADASTRAR_CLIENTE(
@@ -237,11 +244,19 @@ BEGIN
 
 END //
 
+CALL CONT_SP_CADASTRAR_CLIENTE('MARIA TESTE', '1990-01-31', 'BRAZIL', 10000.00, '2024-06-01');
+
+
 DELIMITER ;
 
 -- ============================================================================================
 -- CRIAÇÃO DE PROCEDURE PARA EXCLUIR CLIENTES
 -- ============================================================================================
+
+/*o Daniel apaga um cliente informando só o código dele.
+Apaga os investimentos do cliente
+Apaga o cliente*/
+
 
 DELIMITER //
 
@@ -261,6 +276,10 @@ BEGIN
 END //
 
 DELIMITER ;
+
+
+CALL SP_EXCLUIR_CLIENTE(101);
+
 
 -- ============================================================================================
 -- CONSULTAS
