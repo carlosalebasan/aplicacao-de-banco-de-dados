@@ -206,7 +206,7 @@ INSERT INTO CONT_FIXED_COST (DESCRIPTION, AMOUNT) VALUES
 Recebe nome, data de nascimento, país, valor e data do aporte.
 Procura o código do país na tabela CONT_COUNTRY, pelo nome informado.
 Grava o cliente em CONT_CUSTOMER e guarda o código gerado automaticamente (LAST_INSERT_ID).
-Grava o primeiro investimento em CONT_INVESTMENT, ligado a esse cliente*/
+Grava o primeiro investimento em CONT_INVESTMENT, ligado ao cliente*/
 
 
 DELIMITER //
@@ -288,7 +288,7 @@ CALL CONT_SP_EXCLUIR_CLIENTE(101);
 -- PAÍSES SEM REPETIÇÃO (MOSTRA OS PAISES DE ORIGENS DOS CLIENTES)
 -- EXPLICAÇÃO: SELECIONA O NOME DOS PAÍSES DA TABELA CONT_COUNTRY ORDENANDO PELO NOME
 
-SELECT NAME 
+SELECT DISTINCT NAME 
 	FROM CONT_COUNTRY
 	ORDER BY NAME;
     
