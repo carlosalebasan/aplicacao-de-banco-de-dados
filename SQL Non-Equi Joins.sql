@@ -156,39 +156,110 @@ o Tabelas: NEQ_ORDERS, NEQ_DISCOUNT_RULES.
 o Dica: Relacione o valor do pedido com os limites de faturamento
 da regra de desconto.*/
 
+SELECT
+	O.ID AS ID_PEDIDO,
+	D.DISCOUNT_PERCENT AS DESCONTO
+FROM NEQ_ORDERS O 
+INNER JOIN NEQ_DISCOUNT_RULES D 
+	ON O. TOTAL_VALUE >= D.MIN_VALUE AND O.TOTAL_VALUE <= D.MAX_VALUE
+    ORDER BY O.ID;
 
-
-12.Título: Ranking de Experiência de Funcionários.
+/*12.Título: Ranking de Experiência de Funcionários.
 o Descrição: Classifique os funcionários em níveis de senioridade
 baseando-se nos meses de experiência.
 o Tabelas: NEQ_STAFF, NEQ_SENIORITY_LEVELS.
 o Dica: Use operadores de comparação para definir o nível
-baseado no tempo de serviço.
-13.Título: Classificação de Consumo de Energia.
+baseado no tempo de serviço.*/
+
+SELECT
+	S.NAME AS FUNCIONARIO,
+    L.LEVEL AS SENIORIDADE
+FROM NEQ_STAFF S
+INNER JOIN NEQ_SENIORITY_LEVELS L 
+	ON S.MONTHS_EXP >= L.MIN_MONTHS AND S.MONTHS_EXP <= L.MAX_MONTHS
+    ORDER BY L.LEVEL;
+    
+    
+/*13.Título: Classificação de Consumo de Energia.
 o Descrição: Atribua um selo de eficiência (A, B, C) para máquinas
 baseado no consumo em Watts.
 o Tabelas: NEQ_MACHINES, NEQ_ENERGY_RATINGS.
 o Dica: Compare o consumo da máquina com os intervalos de cada
-letra de eficiência.
-Seção 4: Desafios de Prática (Nível Desafiante)
-14.Título: Auditoria de Prazos de Entrega.
+letra de eficiência.*/
+
+SELECT
+	M.ID AS MAQUINA,
+	E.RATING AS EFICIENCIA
+FROM NEQ_MACHINES M 
+INNER JOIN NEQ_ENERGY_RATINGS E 
+	ON M.CONSUMPTION >= E.MIN_WATTS AND M.CONSUMPTION <= E.MAX_WATTS
+    ORDER BY M.CONSUMPTION;
+
+-- =====================================================
+# Seção 4: Desafios de Prática (Nível Desafiante)
+-- =====================================================
+
+/*14.Título: Auditoria de Prazos de Entrega.
 o Descrição: Identifique pedidos cujo tempo de entrega (em dias)
 superou o limite da categoria "Entrega Padrão".
 o Tabelas: NEQ_DELIVERIES, NEQ_SERVICE_LIMITS.
 o Dica: Utilize o operador > para encontrar registros fora da
-conformidade esperada.
-15.Título: Bonificação de Vendedores por Meta.
+conformidade esperada.*/
+
+SELECT * FROM NEQ_DELIVERIES;
+SELECT * FROM NEQ_SERVICE_LIMITS;
+
+SELECT
+	D.ID AS ENTREGA,
+	D.DELIVERY_DAYS AS TEMPO_DIAS,
+	S.SERVICE_TYPE AS SERVIÇO
+FROM NEQ_DELIVERIES D 
+INNER JOIN NEQ_SERVICE_LIMITS S 
+	ON D.DELIVERY_DAYS > S.MAX_DAYS
+    WHERE S.SERVICE_TYPE = 'Padrão'
+    ORDER BY D.ID;
+    
+
+/*15.Título: Bonificação de Vendedores por Meta.
 o Descrição: Liste vendedores que atingiram metas de faturamento
 que dão direito a bônus acima de 10%.
 o Tabelas: NEQ_SALESPERSONS, NEQ_BONUS_TIERS.
 o Dica: Combine o join não idêntico com um filtro WHERE no
-percentual de bônus.
-16.Título: Análise de Urgência de Lote.
+percentual de bônus.*/
+
+SELECT * FROM NEQ_SALESPERSONS;
+SELECT * FROM NEQ_BONUS_TIERS;
+
+SELECT
+	S.ID AS IDENTIFICADOR,
+    S.SALES_TOTAL AS TOTAL_VENDIDO,
+	B.BONUS_PERCENT AS BONUS
+FROM NEQ_SALESPERSONS S
+INNER JOIN NEQ_BONUS_TIERS B
+	ON S.SALES_TOTAL BETWEEN B.MIN_VALUE AND B.MAX_VALUE
+WHERE B.BONUS_PERCENT > 10
+ORDER BY S.ID;
+		
+
+/*16.Título: Análise de Urgência de Lote.
 o Descrição: Categorize lotes de produtos por urgência de venda
 baseando-se nos dias restantes para o vencimento.
 o Tabelas: NEQ_BATCHES, NEQ_URGENCY_RULES.
 o Dica: Calcule a diferença de datas (DATEDIFF ou similar) antes
-de realizar a junção com as regras.
+de realizar a junção com as regras.*/
+
+select * from NEQ_URGENCY_RULES;
+
+SELECT
+	B.ID,
+    B.EXPIRATION_DATE AS VALIDADE,
+		 DATEDIFF(B.EXPIRATION_DATE, CURDATE()) AS DIAS_RESTANTES,
+	U.URGENCY_LEVEL AS NIVEL
+FROM NEQ_BATCHES B 
+	INNER JOIN NEQ_URGENCY_RULES U 
+    ON DATEDIFF(B.EXPIRATION_DATE, CURDATE()) BETWEEN U.MIN_DAYS AND U.MAX_DAYS
+    ORDER BY B.ID;
+
 17.Título: Tributação de Importação Progressiva.
 o Descrição: Calcule o imposto estimado para produtos importados
 baseando-se no seu valor de mercado.
